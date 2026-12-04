@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toskana 2027 – animierte Bahnreise</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root { --navy:#101d45; --gold:#f4b52d; --blue:#1677c8; --paper:#f6f3eb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:#10182f; color:#fff; }
+  header { padding:14px 18px 10px; background:#101d45; }
+  header h1 { margin:0; font-size:clamp(20px,4vw,30px); letter-spacing:.2px; }
+  header p { margin:4px 0 0; color:#d5def4; font-size:13px; }
+  #map { height: min(68vh,720px); min-height:390px; width:100%; background:#dce7ed; }
+  .panel { padding:14px 16px 18px; background:#101d45; }
+  .status { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; flex-wrap:wrap; }
+  .eyebrow { color:#b8c5e1; font-size:11px; letter-spacing:1.2px; text-transform:uppercase; }
+  #legTitle { font-size:18px; font-weight:700; margin-top:3px; }
+  #day { color:#c8d4ed; font-size:13px; margin-top:3px; }
+  #km { font-size:clamp(30px,7vw,46px); font-weight:800; color:#ffd166; line-height:1.05; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  #km small { display:block; font-size:11px; color:#c8d4ed; font-weight:500; text-align:right; letter-spacing:.8px; }
+  .progress { height:7px; background:#344264; border-radius:99px; overflow:hidden; margin:13px 0 12px; }
+  #bar { height:100%; width:0%; background:linear-gradient(90deg,#f4b52d,#fff0a8); border-radius:99px; }
+  .controls { display:flex; gap:8px; flex-wrap:wrap; }
+  button, select { border:0; border-radius:10px; padding:10px 14px; font-size:14px; font-weight:650; }
+  button { background:#ffd166; color:#18213d; cursor:pointer; }
+  button.secondary { background:#29385f; color:#fff; }
+  select { background:#29385f; color:#fff; }
+  .note { color:#c1cbe0; font-size:11px; line-height:1.45; margin:12px 0 0; }
+  .train-icon { font-size:27px; filter:drop-shadow(0 2px 3px #1a284c); text-align:center; }
+  .station-label { color:#111d40; font-weight:750; font-size:12px; text-shadow:0 1px 3px white,1px 0 3px white,-1px 0 3px white; white-space:nowrap; }
+  @media (max-width:560px) { #map { height:58vh; min-height:360px; } .panel { padding:12px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🚆 Toskana 2027</h1>
+  <p>Animierte Streckenreise · OpenRailwayMap</p>
+</header>
+<div id="map"></div>
+<section class="panel">
+  <div class="status">
+    <div>
+      <div class="eyebrow" id="journeyNo">REISEABSCHNITT 1</div>
+      <div id="legTitle">Frankfurt am Main → Milano Centrale</div>
+      <div id="day">Freitag, 30. April 2027</div>
+    </div>
+    <div id="km">0 km<small>GESAMT GEFahren · SCHÄTZUNG</small></div>
+  </div>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="controls">
+    <button id="play">▶ Abspielen</button>
+    <button id="restart" class="secondary">↺ Von vorn</button>
+    <button id="next" class="secondary">Nächster Abschnitt</button>
+    <select id="speed" aria-label="Animationsgeschwindigkeit">
+      <option value="1">Normal</option><option value="1.7">Schnell</option><option value="0.55">Langsam</option>
+    </select>
+  </div>
+  <p class="note">Hinweis: Die Karte zeigt die OpenRailwayMap-Infrastruktur. Die Animation verbindet die eingetragenen Bahnhöfe schematisch; der Kilometerzähler ist eine Näherung entlang der dargestellten Streckenpunkte, keine bestätigte Fahrplan- oder Gleiskilometerangabe. Für die exakte Streckenführung und Kilometer müssen die konkreten Zugläufe bzw. Routingdaten ergänzt werden. Internetverbindung erforderlich.</p>
+</section>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map = L.map('map', {zoomControl:true, preferCanvas:true}).setView([46.6,9.5],5);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a>'
+}).addTo(map);
+L.tileLayer('https://tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png', {
+  maxZoom:19, opacity:0.92, attribution:'Kartenstil: <a href="https://www.openrailwaymap.org/">OpenRailwayMap</a> (CC BY-SA 2.0)'
+}).addTo(map);
+
+// Koordinaten: Bahnhofspositionen plus schematische Zwischenpunkte entlang des Korridors.
+const P = {
+ FFM:[50.1071,8.6638], Basel:[47.5475,7.5896], Chiasso:[45.8320,9.0310],
+ Milano:[45.4864,9.2045], Bologna:[44.5058,11.3426], Firenze:[43.7765,11.2480],
+ Viareggio:[43.8667,10.2490], Lucca:[43.8415,10.5027], Pisa:[43.7085,10.4016],
+ Siena:[43.3188,11.3308], Poggibonsi:[43.4707,11.1470], Certaldo:[43.5470,11.0390],
+ Castiglione:[43.1260,12.0450], Chiusi:[42.9950,11.9520],
+ Singen:[47.7590,8.8400], Gotthard:[46.5570,8.5610], Lugano:[46.0050,8.9510],
+ Prato:[43.879,11.096], Empoli:[43.718,10.947], Pontedera:[43.662,10.631],
+ Pontassieve:[43.773,11.432], Arezzo:[43.463,11.879], Terontola:[43.208,12.007],
+ };
+const legs = [
+ {day:'Freitag, 30. April 2027', from:'Frankfurt am Main',to:'Milano Centrale',route:[P.FFM,[49.45,8.47],[48.0,7.85],P.Basel,[47.0,7.45],[46.3,7.6],P.Gotthard,P.Lugano,P.Chiasso,P.Milano]},
+ {day:'Freitag, 30. April 2027',from:'Milano Centrale',to:'Firenze S.M.N.',route:[P.Milano,[45.05,9.2],[44.55,9.7],[44.25,10.0],P.Bologna,[44.2,11.0],[43.95,11.1],P.Firenze]},
+ {day:'Sonntag, 2. Mai 2027',from:'Firenze S.M.N.',to:'Viareggio (Hin- und Rückfahrt)',route:[P.Firenze,P.Prato,[43.84,10.8],[43.85,10.55],P.Viareggio,P.Lucca,P.Prato,P.Firenze]},
+ {day:'Montag, 3. Mai 2027',from:'Firenze S.M.N. – Lucca – Pisa – Firenze',to:'Tagesrunde',route:[P.Firenze,P.Empoli,P.Lucca,P.Pontedera,P.Pisa,[43.75,10.7],P.Empoli,P.Firenze]},
+ {day:'Dienstag, 4. Mai 2027',from:'Firenze S.M.N.',to:'Siena',route:[P.Firenze,[43.65,11.15],P.Empoli,[43.55,11.05],P.Siena]},
+ {day:'Mittwoch, 5. Mai 2027',from:'Siena',to:'Poggibonsi–San Gimignano (Hin- und Rückfahrt)',route:[P.Siena,P.Poggibonsi,[43.47,11.04],[43.47,11.15],P.Poggibonsi,P.Siena]},
+ {day:'Donnerstag, 6. Mai 2027',from:'Siena',to:'Certaldo (Hin- und Rückfahrt)',route:[P.Siena,P.Poggibonsi,P.Certaldo,P.Poggibonsi,P.Siena]},
+ {day:'Freitag, 7. Mai 2027',from:'Siena',to:'Castiglione del Lago (Hin- und Rückfahrt)',route:[P.Siena,[43.25,11.55],P.Arezzo,P.Terontola,P.Castiglione,P.Terontola,P.Arezzo,P.Siena]},
+ {day:'Samstag, 8. Mai 2027',from:'Siena',to:'Chiusi-Chianciano Terme (Hin- und Rückfahrt)',route:[P.Siena,[43.2,11.65],P.Chiusi,P.Terontola,P.Arezzo,P.Siena]},
+ {day:'Montag, 10. Mai 2027',from:'Siena – Firenze – Bologna – Frankfurt',to:'Rückreise',route:[P.Siena,P.Firenze,P.Bologna,[45.0,11.2],[46.0,11.0],[47.0,11.1],[48.0,11.5],[49.0,10.8],P.FFM]}
+];
+function kmBetween(a,b){
+ const R=6371, rad=x=>x*Math.PI/180;
+ const dLat=rad(b[0]-a[0]), dLon=rad(b[1]-a[1]);
+ const x=Math.sin(dLat/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLon/2)**2;
+ return 2*R*Math.asin(Math.sqrt(x));
+}
+function length(points){let d=0; for(let i=1;i<points.length;i++) d+=kmBetween(points[i-1],points[i]); return d;}
+const legKm=legs.map(l=>length(l.route));
+const totalKm=legKm.reduce((a,b)=>a+b,0);
+let idx=0, progress=0, running=false, raf=null, last=0, completed=0;
+let line=null, trail=null, train=null, stationLayer=L.layerGroup().addTo(map);
+const title=document.getElementById('legTitle'), day=document.getElementById('day'), kmEl=document.getElementById('km');
+const bar=document.getElementById('bar'), playBtn=document.getElementById('play');
+function pointAt(points,t){
+ const lengths=[]; let sum=0;
+ for(let i=1;i<points.length;i++){let d=kmBetween(points[i-1],points[i]); lengths.push(d); sum+=d;}
+ let target=sum*t, acc=0;
+ for(let i=0;i<lengths.length;i++){
+   if(acc+lengths[i]>=target || i===lengths.length-1){
+     let f=lengths[i] ? (target-acc)/lengths[i] : 0;
+     return [points[i-1][0]+(points[i][0]-points[i-1][0])*f,points[i-1][1]+(points[i][1]-points[i-1][1])*f];
+   } acc+=lengths[i];
+ }
+ return points[0];
+}
+function partialPoints(points,t){
+ const out=[points[0]];
+ let full=length(points), target=full*t, acc=0;
+ for(let i=1;i<points.length;i++){
+   const d=kmBetween(points[i-1],points[i]);
+   if(acc+d<=target){out.push(points[i]);acc+=d;}
+   else {let f=d?(target-acc)/d:0;out.push([points[i-1][0]+(points[i][0]-points[i-1][0])*f,points[i-1][1]+(points[i][1]-points[i-1][1])*f]);break;}
+ }
+ return out;
+}
+function setKm(){
+ const value=completed+legKm[idx]*progress;
+ kmEl.innerHTML=Math.round(value).toLocaleString('de-DE')+' km<small>GESAMT GEFAHREN · NÄHERUNG</small>';
+ bar.style.width=(100*value/totalKm)+'%';
+}
+function render(){
+ const l=legs[idx]; title.textContent=l.from+' → '+l.to; day.textContent=l.day;
+ document.getElementById('journeyNo').textContent='REISEABSCHNITT '+(idx+1)+' / '+legs.length;
+ if(line)map.removeLayer(line); if(trail)map.removeLayer(trail); if(train)map.removeLayer(train); stationLayer.clearLayers();
+ line=L.polyline(l.route,{color:'#1a65a5',weight:5,opacity:.8,dashArray:'8 7'}).addTo(map);
+ trail=L.polyline(partialPoints(l.route,progress),{color:'#f0a900',weight:6,opacity:.95}).addTo(map);
+ l.route.forEach((p,i)=>{ if(i===0 || i===l.route.length-1) L.circleMarker(p,{radius:5,color:'#fff',weight:2,fillColor:'#14234c',fillOpacity:1}).addTo(stationLayer); });
+ const icon=L.divIcon({className:'',html:'<div class="train-icon">🚆</div>',iconSize:[34,34],iconAnchor:[17,17]});
+ train=L.marker(pointAt(l.route,progress),{icon,zIndexOffset:1000}).addTo(map);
+ const bounds=L.latLngBounds(l.route);
+ map.fitBounds(bounds,{padding:[35,35],maxZoom:7,animate:true,duration:.8});
+ setKm();
+}
+function update(){
+ const l=legs[idx]; const pos=pointAt(l.route,progress);
+ train.setLatLng(pos); trail.setLatLngs(partialPoints(l.route,progress)); setKm();
+}
+function stop(){running=false;playBtn.textContent='▶ Abspielen'; if(raf)cancelAnimationFrame(raf);raf=null;}
+function frame(ts){
+ if(!running)return;
+ if(!last)last=ts;
+ const dt=ts-last;last=ts;
+ const speed=Number(document.getElementById('speed').value);
+ progress+=dt/(8500/speed);
+ if(progress>=1){progress=1;update();completed+=legKm[idx];stop();return;}
+ update();raf=requestAnimationFrame(frame);
+}
+function start(){
+ if(running)return;
+ if(progress>=1)advance();
+ const bounds=L.latLngBounds(legs[idx].route);
+ map.flyToBounds(bounds,{padding:[35,35],maxZoom:7,duration:1.4});
+ running=true;last=0;playBtn.textContent='Ⅱ Pause';raf=requestAnimationFrame(frame);
+}
+function advance(){
+ stop();
+ if(progress>=1){completed+=0; idx=(idx+1)%legs.length; if(idx===0)completed=0;}
+ progress=0;render();
+}
+playBtn.addEventListener('click',()=>{if(running)stop();else start();});
+document.getElementById('restart').addEventListener('click',()=>{stop();idx=0;progress=0;completed=0;render();});
+document.getElementById('next').addEventListener('click',()=>{if(progress>=1)completed+=0;advance();});
+render();
+</script>
+</body>
+</html>
