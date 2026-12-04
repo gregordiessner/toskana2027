@@ -8,32 +8,32 @@
 <title>Toskana 2027 – Bahnreise</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--navy:#101d45;--navy2:#19294f;--gold:#ffd166;--muted:#c5d0e7;--paper:#f4f6fb;--ink:#17213c}
-*{box-sizing:border-box}body{margin:0;background:#0d1733;color:white;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{padding:18px clamp(14px,3vw,30px);background:linear-gradient(115deg,#101d45,#263c70)}
-h1{font-size:clamp(23px,4vw,34px);margin:0}header p{margin:5px 0 0;color:#d4def2;font-size:14px}
-main{max-width:1450px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);gap:14px}
-.panel{background:var(--navy);border:1px solid #34466f;border-radius:16px;overflow:hidden;box-shadow:0 8px 26px #0002}
-#map{height:min(68vh,740px);min-height:410px;background:#dce7ed}
-.mapfoot{padding:9px 13px;color:var(--muted);font-size:11px;background:#14234c}
-.side{padding:16px}.eyebrow{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#b9c8e5}
-#legTitle{font-size:20px;font-weight:750;margin:4px 0}#day{font-size:13px;color:var(--muted)}
-.kpis{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}
-.kpi{background:#1b2c57;border-radius:12px;padding:12px}.kpi strong{display:block;color:var(--gold);font-size:25px;font-variant-numeric:tabular-nums}.kpi span{font-size:11px;color:#c5d0e7}
-.progress{height:8px;background:#34466f;border-radius:9px;overflow:hidden;margin:12px 0}.progress>div{height:100%;width:0;background:linear-gradient(90deg,#f4a900,#ffe7a0)}
-.controls{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
-button,select{border:0;border-radius:10px;padding:10px 12px;font-weight:700;font-size:13px}
-button{background:var(--gold);color:#18213d;cursor:pointer}button.secondary,select{background:#2b3d68;color:white}button:focus-visible,select:focus-visible{outline:3px solid white;outline-offset:2px}
-.section-title{font-size:16px;margin:18px 0 9px}.legs{display:grid;gap:7px;max-height:34vh;overflow:auto;padding-right:3px}
-.leg{width:100%;text-align:left;background:#1a2a53;color:white;border:1px solid transparent;padding:10px 11px;border-radius:10px;display:flex;gap:10px;align-items:center}
-.leg.active{border-color:var(--gold);background:#263b6d}.leg .num{flex:0 0 27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#344a79;color:#fff}.leg.active .num{background:var(--gold);color:#18213d}
-.leg b{display:block;font-size:12px}.leg small{display:block;color:#bdcbe5;margin-top:3px;font-size:11px}
-.note{font-size:11px;color:#c0cce2;line-height:1.5;margin:13px 0 0}
-a{color:#ffdc88}.train-icon{font-size:27px;text-align:center;filter:drop-shadow(0 2px 3px #1a284c)}
-footer{max-width:1450px;margin:0 auto;padding:0 16px 18px;color:#aebbd5;font-size:11px}
-@media(max-width:850px){main{grid-template-columns:1fr}#map{height:55vh;min-height:360px}.legs{max-height:260px}}
-</style>
-</head>
+:root{--navy:#101d45;--navy2:#19294f;--gold:#ffd166;--muted:#c5d0e7;--paper:#f4f6fb;--ink:#17213c}root{--navy:#101d45;--navy2:#19294f;--gold:#ffd166;--muted:#c5d0e7;--paper:#f4f6fb;--ink:#17213c}
+*{box-sizing:border-box}body{margin:0;background:#0d1733;color:white;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}{box-sizing:border-box}body{margin:0;background:#0d1733;color:white;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:18px clamp(14px,3vw,30px);background:linear-gradient(115deg,#101d45,#263c70)}{padding:18px clamp(14px,3vw,30px);background:linear-gradient(115deg,#101d45,#263c70)}
+h1{font-size:clamp(23px,4vw,34px);margin:0}header p{margin:5px 0 0;color:#d4def2;font-size:14px}{font-size:clamp(23px,4vw,34px);margin:0}header p{margin:5px 0 0;color:#d4def2;font-size:14px}
+main{max-width:1450px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);gap:14px}{max-width:1450px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);gap:14px}
+.panel{background:var(--navy);border:1px solid #34466f;border-radius:16px;overflow:hidden;box-shadow:0 8px 26px #0002}panel{background:var(--navy);border:1px solid #34466f;border-radius:16px;overflow:hidden;box-shadow:0 8px 26px #0002}
+#map{height:min(68vh,740px);min-height:410px;background:#dce7ed}map{height:min(68vh,740px);min-height:410px;background:#dce7ed}
+.mapfoot{padding:9px 13px;color:var(--muted);font-size:11px;background:#14234c}mapfoot{padding:9px 13px;color:var(--muted);font-size:11px;background:#14234c}
+.side{padding:16px}.eyebrow{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#b9c8e5}side{padding:16px}.eyebrow{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#b9c8e5}
+#legTitle{font-size:20px;font-weight:750;margin:4px 0}#day{font-size:13px;color:var(--muted)}legTitle{font-size:20px;font-weight:750;margin:4px 0}#day{font-size:13px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}kpis{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}
+.kpi{background:#1b2c57;border-radius:12px;padding:12px}.kpi strong{display:block;color:var(--gold);font-size:25px;font-variant-numeric:tabular-nums}.kpi span{font-size:11px;color:#c5d0e7}kpi{background:#1b2c57;border-radius:12px;padding:12px}.kpi strong{display:block;color:var(--gold);font-size:25px;font-variant-numeric:tabular-nums}.kpi span{font-size:11px;color:#c5d0e7}
+.progress{height:8px;background:#34466f;border-radius:9px;overflow:hidden;margin:12px 0}.progress>div{height:100%;width:0;background:linear-gradient(90deg,#f4a900,#ffe7a0)}progress{height:8px;background:#34466f;border-radius:9px;overflow:hidden;margin:12px 0}.progress>div{height:100%;width:0;background:linear-gradient(90deg,#f4a900,#ffe7a0)}
+.controls{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}controls{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+button,select{border:0;border-radius:10px;padding:10px 12px;font-weight:700;font-size:13px},select{border:0;border-radius:10px;padding:10px 12px;font-weight:700;font-size:13px}
+button{background:var(--gold);color:#18213d;cursor:pointer}button.secondary,select{background:#2b3d68;color:white}button:focus-visible,select:focus-visible{outline:3px solid white;outline-offset:2px}{background:var(--gold);color:#18213d;cursor:pointer}button.secondary,select{background:#2b3d68;color:white}button:focus-visible,select:focus-visible{outline:3px solid white;outline-offset:2px}
+.section-title{font-size:16px;margin:18px 0 9px}.legs{display:grid;gap:7px;max-height:34vh;overflow:auto;padding-right:3px}section-title{font-size:16px;margin:18px 0 9px}.legs{display:grid;gap:7px;max-height:34vh;overflow:auto;padding-right:3px}
+.leg{width:100%;text-align:left;background:#1a2a53;color:white;border:1px solid transparent;padding:10px 11px;border-radius:10px;display:flex;gap:10px;align-items:center}leg{width:100%;text-align:left;background:#1a2a53;color:white;border:1px solid transparent;padding:10px 11px;border-radius:10px;display:flex;gap:10px;align-items:center}
+.leg.active{border-color:var(--gold);background:#263b6d}.leg .num{flex:0 0 27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#344a79;color:#fff}.leg.active .num{background:var(--gold);color:#18213d}leg.active{border-color:var(--gold);background:#263b6d}.leg .num{flex:0 0 27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#344a79;color:#fff}.leg.active .num{background:var(--gold);color:#18213d}
+.leg b{display:block;font-size:12px}.leg small{display:block;color:#bdcbe5;margin-top:3px;font-size:11px}leg b{display:block;font-size:12px}.leg small{display:block;color:#bdcbe5;margin-top:3px;font-size:11px}
+.note{font-size:11px;color:#c0cce2;line-height:1.5;margin:13px 0 0}note{font-size:11px;color:#c0cce2;line-height:1.5;margin:13px 0 0}
+a{color:#ffdc88}.train-icon{font-size:27px;text-align:center;filter:drop-shadow(0 2px 3px #1a284c)}{color:#ffdc88}.train-icon{font-size:27px;text-align:center;filter:drop-shadow(0 2px 3px #1a284c)}
+footer{max-width:1450px;margin:0 auto;padding:0 16px 18px;color:#aebbd5;font-size:11px}{max-width:1450px;margin:0 auto;padding:0 16px 18px;color:#aebbd5;font-size:11px}
+@media(max-width:850px){main{grid-template-columns:1fr}#map{height:55vh;min-height:360px}.legs{max-height:260px}}(max-width:850px){main{grid-template-columns:1fr}#map{height:55vh;min-height:360px}.legs{max-height:260px}}
+</style>style>
+</head>head>
 <body>
 <header><h1>🚆 Toskana 2027</h1><p>Meine Bahnreise durch Italien · Streckenanimation und Reisetage</p></header>
 <main>
